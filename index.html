@@ -98,6 +98,12 @@ h2{font-size:18px;margin:20px 4px 10px}
 details{margin-top:18px;font-size:14px;color:var(--mute)}summary{cursor:pointer;padding:8px 4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
 .toast.show{opacity:1}
+.sched{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin:14px 0 4px;box-shadow:0 6px 16px rgba(107,90,69,.06)}
+.sched h3{margin:0 0 6px;font-size:15px}
+.sched ul{list-style:none;margin:0;padding:0}
+.sched li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--line);font-size:14px}
+.sched li:first-child{border-top:0}
+.sched .tm{flex:none;width:98px;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:15px;color:#a9823a;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -139,6 +145,11 @@ const DAYS=[
  {k:'d1',label:'第1天',date:'12/2',title:'公主探險日',sub:'射箭、皮划艇、浮潛，勇敢試試看新事物。',md:'12-2'},
  {k:'d2',label:'第2天',date:'12/3',title:'公主外交日',sub:'今天要用英文和大人說話，像公主出訪一樣大方。',md:'12-3'},
  {k:'d3',label:'第3天',date:'12/4',title:'勇敢挑戰日',sub:'風帆課就是今天的大冒險，勇敢下水就是贏。',md:'12-4'}];
+const SCHEDULE={
+ d1:[['07:30–08:30','🍳','早餐'],['09:00–10:00','🏹','家庭射箭'],['10:00–11:00','🛶','皮划艇'],['11:00–12:00','🐠','自由浮潛'],['12:00–13:00','🍱','午餐'],['13:00–14:30','📚','室內作業 90 分鐘'],['14:30–15:00','🧸','休息'],['15:00–16:00','🎾','網球初級課（年齡待確認）'],['16:00–16:30','🧁','下午茶'],['16:30–17:30','⛳','迷你高爾夫'],['17:30–18:30','🛁','洗澡休息'],['18:30–19:30','🍽️','晚餐（晚餐後自由時間）']],
+ d2:[['07:30–08:30','🍳','早餐'],['09:00–10:00','⛵','皇家預約與英文外交（海灘小屋）'],['10:00–11:30','📸','家庭攝影師及行程小管家'],['12:00–13:00','🍱','午餐'],['13:00–14:30','📚','作業 90 分鐘'],['14:30–17:30','🎀','皇家服務與室內自由活動'],['18:30–19:30','🍽️','晚餐（晚餐後自由時間）']],
+ d3:[['07:30–08:30','🍳','早餐'],['09:00–10:00','⛵','風帆初級課（須預約，時間暫定）'],['10:00–11:00','🏄','SUP ／ 空中飛人（依現場開放）'],['11:00–12:00','🎪','空中飛人 ／ 室內休息自由活動'],['12:00–13:00','🍱','午餐'],['13:00–14:30','📚','室內作業 90 分鐘'],['14:30–15:00','🧸','休息'],['15:00–16:00','🎾','網球初級課（年齡待確認）'],['16:00–16:30','🧁','下午茶'],['16:30–17:30','🎀','室內休閒（現場確認）'],['17:30–18:30','🛁','洗澡休息'],['18:30–19:30','🍽️','晚餐（晚餐後自由時間）']]};
+const schedHtml=k=>`<section class="sched"><h3 class="serif">今天的行程</h3><ul>${(SCHEDULE[k]||[]).map(s=>`<li><span class="tm">${s[0]}</span><span>${s[1]} ${esc(s[2])}</span></li>`).join('')}</ul></section>`;
 const BASIC={bed:['整理床鋪和行李','',10,'iBag'],meal:['三餐準時到','早餐、午餐、晚餐都不遲到',10,'iMeal'],hw:['寫完 90 分鐘作業','',40,'iBook'],tidy:['收好自己的東西','',10,'iTidy']};
 const TOGETHER={
  d1:[['sport','一起上完一堂運動課','射箭、皮划艇或浮潛都算'],['eng','一起用英文點一次東西','記得說 please 和 thank you']],
@@ -198,6 +209,7 @@ function girlView(g){
   h+=`<h2>我的兌換</h2>`+(mine.length?mine.map(x=>`<div class="log">${esc(x.title)}・${x.status==='given'?'媽媽已送出 ✓':'等媽媽送出中'}</div>`).join(''):`<div class="log">還沒有兌換過，繼續存金幣吧。</div>`);
   return h;}
  const st=dayStats(g,tab),ost=dayStats(o,tab);
+ h+=schedHtml(tab);
  h+=`<div class="legend"><span><i style="background:#ece4d5"></i>我的關卡</span><span><i style="background:#d8b261"></i>和${on}的雙人關</span><span><i style="background:#dba79d"></i>今天的好事</span><span>${on}已過 ${ost.n}/${ost.tot}</span></div>`;
  h+=`<div class="tip"><span class="cb" style="background:var(--sea)">✓</span>做完一關，就點那一關打勾，金幣會自動加上去</div><div class="sea">
  <svg class="deco" style="right:-10px;top:120px" width="64" height="70" viewBox="0 0 64 70"><ellipse cx="34" cy="62" rx="30" ry="8" fill="#efe4cf"/><path d="M34 60V24" stroke="#a9823a" stroke-width="3"/><path d="M34 24q-14-8-22 4M34 24q14-8 22 4M34 24q-6-12-16-12M34 24q6-12 16-12" stroke="#7f9a88" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
@@ -217,6 +229,7 @@ function momView(){
  let h=`<div class="top"><div class="who"><span class="ava">${ico('iChest',34)}</span><div><small>皇家總管</small><b class="serif">媽媽看板</b></div></div>
  <span class="num" style="font-size:18px;color:#a9823a">Royal Quest</span></div>${syncLine()}
  <nav class="tabs" role="tablist">${DAYS.map(d=>`<button class="tab" role="tab" aria-selected="${momDay===d.k}" data-mday="${d.k}">${d.date}</button>`).join('')}</nav>`;
+ h+=schedHtml(momDay);
  const pend=[];
  ['enxi','xuanxuan'].forEach(g=>{const st=dayStats(g,momDay);
   data[g].gifts.forEach(x=>{if(x.status!=='given')pend.push([g,x]);});
