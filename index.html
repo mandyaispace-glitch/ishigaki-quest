@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>石垣島闖關</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tasteful, royal — for two 10–11 year old girls and their mom
+   IDEA: a Nordic ceramic treasure map of a muted Ishigaki lagoon
+   PICTURE: winding dotted route of matte 3D quest stones down the sea panel, ending at a royal chest
+   COLOUR and TYPE: oatmeal ground, muted lagoon, matte gold, dusty rose, sage, deep sea; Noto Serif TC + Noto Sans TC + Cormorant italic numbers
+   LAYOUT: one phone column; header, day tabs, map; mom board stacks two girl cards */
+:root{color-scheme:light;--bg:#f4f0e9;--card:#fbf9f5;--line:#e5ddcf;--ink:#2f4a4d;--mute:#6d7c78;--gold:#c49a4c;--rose:#c98a80;--sage:#7f9a88;--sea:#2f5d62}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:12px}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.num{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:700}
+.serif{font-family:"Noto Serif TC",serif;font-weight:900}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 12px;box-shadow:0 8px 20px rgba(107,90,69,.08)}
+.who{display:flex;align-items:center;gap:10px}
+.ava{width:48px;height:48px;border-radius:50%;background:#efe7da;display:grid;place-items:center;border:2px solid var(--sage);flex:none}
+.ava.rose{border-color:var(--rose)}
+.who small{display:block;font-size:12px;color:var(--mute)}
+.who b{font-size:19px;line-height:1.1}
+.purse{display:flex;align-items:center;gap:6px;background:#f3ead7;border-radius:99px;padding:4px 14px 4px 6px}
+.purse .num{font-size:28px;line-height:1}
+.sync{font-size:11px;color:var(--mute);text-align:right;margin:6px 4px 0}
+.dayhead{margin:18px 2px 0}
+.dayhead .tag{display:inline-block;font-size:12px;color:#fff;background:var(--rose);border-radius:99px;padding:1px 10px}
+.dayhead h1{margin:6px 0 2px;font-size:30px;line-height:1.12}
+.dayhead p{margin:0;font-size:14px;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tab{flex:1;min-height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px}
+.tab[aria-selected=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.tab.vault{background:#f3ead7}
+.tab.vault[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:14px 4px 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sea{position:relative;border-radius:28px;padding:18px 10px 22px;background:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.55),transparent 45%),linear-gradient(180deg,#cfe6e3,#a9d0cd 55%,#8fbfbd);overflow:hidden}
+.deco{position:absolute;pointer-events:none}
+.node{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:0 0 0 10px;min-height:64px}
+.node.r{flex-direction:row-reverse;text-align:right;padding:0 10px 0 0}
+.stone{position:relative;width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fffdf8,#ece4d5 70%,#d9cdb8);box-shadow:0 8px 0 -2px #efe4cf,6px 12px 14px rgba(47,93,98,.25);transition:transform .15s}
+.node:active .stone{transform:scale(.94)}
+.stone svg{width:34px;height:34px}
+.big .stone{width:66px;height:66px}
+.big .stone svg{width:40px;height:40px}
+.on .stone{background:radial-gradient(circle at 35% 30%,#dfe8df,#a9bfae 65%,#7f9a88)}
+.on.big .stone{background:radial-gradient(circle at 35% 30%,#f6e6b8,#d8b261 60%,#a9823a)}
+.tick{position:absolute;right:-4px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--sea);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;border:2px solid #fbf9f5;animation:pop .35s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.tick{animation:none}}
+.node:not(.on) .stone::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:3px solid #fbf9f5;animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{transform:scale(.88);opacity:.95}100%{transform:scale(1.28);opacity:0}}
+.next .label{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 4px 12px rgba(47,93,98,.1),0 0 0 0 rgba(216,178,97,0)}50%{box-shadow:0 4px 12px rgba(47,93,98,.1),0 0 0 5px rgba(216,178,97,.55)}}
+.nexttag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--gold);border-radius:99px;padding:0 8px;margin-bottom:3px}
+.cbrow{display:flex;align-items:center;gap:8px}.r .cbrow{flex-direction:row-reverse}
+.cb{width:24px;height:24px;flex:none;border-radius:8px;border:2.5px solid var(--sea);background:#fff;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
+.on .cb{background:var(--sea)}
+.hint{display:inline-block;font-size:12px;font-weight:700;color:var(--sea);margin-top:3px}
+.btn.go{animation:glow 1.6s ease-in-out infinite}
+.tip{display:flex;align-items:center;gap:8px;background:#fbf9f5;border-radius:14px;padding:8px 12px;margin:0 2px 10px;font-size:14px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.node .stone::after,.next .label,.btn.go{animation:none}}
+.pill{position:absolute;top:-8px;left:-10px;background:var(--rose);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.r .pill{left:auto;right:-10px}
+.label{background:rgba(251,249,245,.94);border-radius:16px;padding:8px 12px;max-width:68%;box-shadow:0 4px 12px rgba(47,93,98,.1)}
+.label b{display:block;font-size:15px;line-height:1.35}
+.label i{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}
+.label em{font-style:normal;font-size:13px;font-weight:700;color:#a9823a}
+.on .label b{color:var(--mute)}
+.mate{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 8px;margin-top:3px;background:#efe7da;color:var(--mute)}
+.mate.ok{background:var(--sage);color:#fff}
+.link{display:block;width:100%;height:26px}
+.link path{fill:none;stroke:#fbf9f5;stroke-width:3;stroke-dasharray:1 9;stroke-linecap:round}
+.chest{display:flex;flex-direction:column;align-items:center;margin-top:6px}
+.chest .lab{background:var(--card);border-radius:99px;padding:3px 14px;font-size:13px;font-weight:700;margin-top:4px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:14px}
+.gift{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(107,90,69,.06)}
+.gift svg{width:48px;height:48px;flex:none}
+.gift .t{flex:1}.gift .t b{display:block}.gift .t span{font-size:13px;color:var(--mute)}
+.btn{min-height:44px;padding:8px 16px;border-radius:14px;font-weight:700;white-space:nowrap}
+.btn.go{background:var(--sea);color:#fff}.btn.no{background:#efe7da;color:var(--mute)}.btn.ok{background:var(--sage);color:#fff}.btn.gold{background:var(--gold);color:#fff}
+h2{font-size:18px;margin:20px 4px 10px}
+.log{font-size:13.5px;color:var(--mute);padding:4px}
+.girl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 8px 20px rgba(107,90,69,.06)}
+.girl .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:10px;border-radius:99px;background:#efe7da;overflow:hidden;margin:12px 0 4px}.bar i{display:block;height:100%;background:var(--sage);border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font-size:13px;padding:6px 11px;border-radius:99px;background:#efe7da;min-height:36px}
+.chips button.on{background:var(--sage);color:#fff}
+.req{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f6ece3;border-radius:16px;padding:10px 12px;margin-bottom:8px}
+details{margin-top:18px;font-size:14px;color:var(--mute)}summary{cursor:pointer;padding:8px 4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="nGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1dca4"/><stop offset=".5" stop-color="#d8b261"/><stop offset="1" stop-color="#a9823a"/></linearGradient>
+<linearGradient id="nGoldSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c39a4a"/><stop offset="1" stop-color="#8f6c2c"/></linearGradient>
+<radialGradient id="nCoin" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="#f6e6b8"/><stop offset=".55" stop-color="#d8b261"/><stop offset="1" stop-color="#9c7731"/></radialGradient>
+<linearGradient id="nRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d1c9"/><stop offset=".6" stop-color="#dba79d"/><stop offset="1" stop-color="#b98378"/></linearGradient>
+<linearGradient id="nSage" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfdccf"/><stop offset="1" stop-color="#8ea795"/></linearGradient>
+<linearGradient id="nTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa9ac"/><stop offset="1" stop-color="#2f5d62"/></linearGradient>
+<linearGradient id="nOat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf6ec"/><stop offset="1" stop-color="#ddcfb6"/></linearGradient>
+<symbol id="iCrown" viewBox="0 0 130 100"><path d="M22 74L18 30l26 22 21-34 21 34 26-22-4 44z" fill="url(#nGold)"/><path d="M65 18l21 34 26-22-4 44H65z" fill="#000" opacity=".08"/><path d="M22 74h86v12a4 4 0 01-4 4H26a4 4 0 01-4-4z" fill="url(#nGoldSide)"/><circle cx="18" cy="28" r="6" fill="#f7f3ec"/><circle cx="65" cy="16" r="7" fill="#f7f3ec"/><circle cx="112" cy="28" r="6" fill="#f7f3ec"/><circle cx="65" cy="58" r="8" fill="url(#nRose)"/><circle cx="42" cy="82" r="4.5" fill="url(#nSage)"/><circle cx="88" cy="82" r="4.5" fill="url(#nSage)"/></symbol>
+<symbol id="iCoin" viewBox="0 0 100 100"><circle cx="50" cy="56" r="38" fill="#8f6c2c"/><circle cx="50" cy="50" r="38" fill="url(#nCoin)"/><circle cx="50" cy="50" r="29" fill="none" stroke="#f1dca4" stroke-width="1.6" opacity=".8"/><path d="M36 58l2-14 7 6 5-10 5 10 7-6 2 14z" fill="none" stroke="#8f6c2c" stroke-width="2.4" stroke-linejoin="round"/><path d="M26 32a30 30 0 0118-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/></symbol>
+<symbol id="iChest" viewBox="0 0 124 100"><path d="M18 46h80v38a4 4 0 01-4 4H22a4 4 0 01-4-4z" fill="url(#nTeal)"/><path d="M98 46l10-8v40a4 4 0 01-2 3l-8 7z" fill="#24494d"/><path d="M18 46c0-18 14-28 40-28s40 10 40 28z" fill="url(#nTeal)"/><path d="M98 46l10-8c0-14-10-22-26-24 10 4 16 14 16 32z" fill="#2a5357"/><rect x="16" y="44" width="84" height="6" rx="2" fill="url(#nGold)"/><rect x="49" y="46" width="18" height="20" rx="3" fill="url(#nGold)"/><circle cx="58" cy="54" r="2.6" fill="#2f5d62"/></symbol>
+<symbol id="iHeart" viewBox="0 0 100 100"><path d="M34 66l-8 26 10-4 7 8 4-22M66 66l8 26-10-4-7 8-4-22" fill="url(#nSage)"/><circle cx="50" cy="44" r="34" fill="url(#nRose)"/><circle cx="50" cy="44" r="25" fill="#f7efe9"/><path d="M50 60L37 47a8 8 0 0113-9 8 8 0 0113 9z" fill="url(#nRose)"/></symbol>
+<symbol id="iBag" viewBox="0 0 100 100"><path d="M36 30v-8a6 6 0 016-6h16a6 6 0 016 6v8" fill="none" stroke="url(#nGoldSide)" stroke-width="6"/><rect x="18" y="30" width="64" height="54" rx="10" fill="url(#nRose)"/><path d="M82 40v34a10 10 0 01-6 9V36z" fill="#000" opacity=".1"/><rect x="18" y="50" width="64" height="6" fill="url(#nGold)"/></symbol>
+<symbol id="iMeal" viewBox="0 0 100 100"><path d="M60 16L76 46M70 14L82 44" stroke="url(#nGoldSide)" stroke-width="4" stroke-linecap="round"/><path d="M16 50h68c0 20-14 34-34 34S16 70 16 50z" fill="url(#nSage)"/><ellipse cx="50" cy="50" rx="34" ry="7" fill="#f7f3ec"/><path d="M84 50c0 20-14 34-34 34 14-6 24-18 24-34z" fill="#000" opacity=".08"/></symbol>
+<symbol id="iBook" viewBox="0 0 100 100"><rect x="22" y="16" width="56" height="70" rx="6" fill="url(#nTeal)"/><path d="M28 80h48v6H28z" fill="#f7f3ec"/><rect x="22" y="16" width="10" height="70" rx="4" fill="#24494d"/><path d="M44 36h24M44 46h18" stroke="#f1dca4" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="iTidy" viewBox="0 0 100 100"><rect x="18" y="62" width="64" height="18" rx="6" fill="url(#nTeal)"/><rect x="22" y="44" width="56" height="18" rx="6" fill="url(#nSage)"/><rect x="26" y="26" width="48" height="18" rx="6" fill="url(#nRose)"/><path d="M50 26v18" stroke="#f7f3ec" stroke-width="2"/></symbol>
+</defs>
+</svg>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* ===== 同步設定 =====
+   放在 GitHub Pages 時，想讓三支手機同步，請把 Firebase 的設定貼在下面（null 改成設定物件）。
+   不設定也能用，只是打勾只存在各自的手機。 */
+const FIREBASE_CONFIG = null;
+/* 例如：
+const FIREBASE_CONFIG = {
+  apiKey: "...", authDomain: "...", projectId: "...",
+  storageBucket: "...", messagingSenderId: "...", appId: "..."
+};
+*/
+{
+const GIRLS={enxi:'恩熙',xuanxuan:'琁琁'};
+const DAYS=[
+ {k:'d1',label:'第1天',date:'12/2',title:'公主探險日',sub:'射箭、皮划艇、浮潛，勇敢試試看新事物。',md:'12-2'},
+ {k:'d2',label:'第2天',date:'12/3',title:'公主外交日',sub:'今天要用英文和大人說話，像公主出訪一樣大方。',md:'12-3'},
+ {k:'d3',label:'第3天',date:'12/4',title:'勇敢挑戰日',sub:'風帆課就是今天的大冒險，勇敢下水就是贏。',md:'12-4'}];
+const BASIC={bed:['整理床鋪和行李','',10,'iBag'],meal:['三餐準時到','早餐、午餐、晚餐都不遲到',10,'iMeal'],hw:['寫完 90 分鐘作業','',40,'iBook'],tidy:['收好自己的東西','',10,'iTidy']};
+const TOGETHER={
+ d1:[['sport','一起上完一堂運動課','射箭、皮划艇或浮潛都算'],['eng','一起用英文點一次東西','記得說 please 和 thank you']],
+ d2:[['book','一起用英文到櫃檯預約風帆課','We would like to book a windsurfing lesson for two girls on December 4.'],['photo','一起當皇家攝影師','幫全家拍 5 張好看的照片']],
+ d3:[['wind','一起完成風帆課','勇敢下水就算過關'],['pack','互相檢查對方的行李','泳衣、帽子、充電線']]};
+const GOOD=[['fam','幫家人做一件事','拿東西、倒水、推行李都可以'],['bff','幫好朋友一次','教她、等她、說加油']];
+const ROUTE=['b:bed','b:meal','t:0','b:hw','t:1','b:tidy','g:0','g:1'];
+const T_PTS=30,G_PTS=15,BOTH=10;
+const GIFTS=[['snack','自選零食',60,'iCoin'],['souv','石垣島小紀念品',120,'iHeart'],['claw','夾娃娃基金 NT$200',180,'iBag'],['shop','自由購物 NT$300',250,'iChest'],['big','皇家終極大獎 NT$500',400,'iCrown']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const blank=()=>({done:{},bonus:0,gifts:[]});
+const norm=v=>({done:(v&&typeof v.done==='object'&&v.done)||{},bonus:Number(v&&v.bonus)||0,gifts:Array.isArray(v&&v.gifts)?v.gifts:[]});
+let data={enxi:blank(),xuanxuan:blank()};
+let db=null,online=false,resetArm=false;
+try{const s=JSON.parse(localStorage.getItem('ishigaki2')||'null');if(s){data.enxi=norm(s.enxi);data.xuanxuan=norm(s.xuanxuan);}}catch(e){}
+const now=new Date();const todayMd=(now.getMonth()+1)+'-'+now.getDate();
+const today=(DAYS.find(d=>d.md===todayMd)||DAYS[0]).k;
+let tab=today,momDay=today;
+
+function role(){const h=location.hash.slice(1).toLowerCase();if(h==='enxi'||h==='anshi')return 'enxi';if(h==='xuanxuan'||h==='amber')return 'xuanxuan';return 'mom';}
+const other=g=>g==='enxi'?'xuanxuan':'enxi';
+const has=(g,id)=>!!data[g].done[id];
+function items(d){return ROUTE.map(r=>{const[t,k]=r.split(':');
+ if(t==='b'){const b=BASIC[k];return{id:d+'_'+k,kind:'b',title:b[0],note:b[1],pts:b[2],icon:b[3]};}
+ if(t==='t'){const x=TOGETHER[d][+k];return{id:d+'_t_'+x[0],kind:'t',title:x[1],note:x[2],pts:T_PTS,icon:'iCrown'};}
+ const x=GOOD[+k];return{id:d+'_g_'+x[0],kind:'g',title:x[1],note:x[2],pts:G_PTS,icon:'iHeart'};});}
+function dayStats(g,d){let pts=0,n=0;const it=items(d);
+ it.forEach(q=>{if(has(g,q.id)){n++;pts+=q.pts;if(q.kind==='t'&&has(other(g),q.id))pts+=BOTH;}});
+ return{pts,n,tot:it.length,max:it.reduce((s,q)=>s+q.pts+(q.kind==='t'?BOTH:0),0)};}
+const earned=g=>DAYS.reduce((s,d)=>s+dayStats(g,d.k).pts,0)+data[g].bonus;
+const spent=g=>data[g].gifts.reduce((s,x)=>s+(Number(x.cost)||0),0);
+const avail=g=>Math.max(0,earned(g)-spent(g));
+
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000);}
+const chain={enxi:Promise.resolve(),xuanxuan:Promise.resolve()};
+function save(g){
+ try{localStorage.setItem('ishigaki2',JSON.stringify(data));}catch(e){}
+ if(!db)return;const snap=JSON.parse(JSON.stringify(data[g]));
+ chain[g]=chain[g].then(()=>db.doc('girls/'+g).set(snap)).catch(()=>toast('同步失敗，請稍後再試'));}
+
+const ico=(id,w=34)=>`<svg viewBox="0 0 100 100" width="${w}" height="${w}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const ava=g=>`<span class="ava${g==='xuanxuan'?' rose':''}">${ico('iCrown',32)}</span>`;
+const syncLine=()=>`<div class="sync">${online?'已和家人同步':'只存在這支手機'}</div>`;
+
+function girlView(g){
+ const o=other(g),on=GIRLS[o];
+ let h=`<div class="top"><div class="who">${ava(g)}<div><small>勇敢公主</small><b class="serif">${GIRLS[g]}</b></div></div>
+ <div class="purse">${ico('iCoin',30)}<span class="num">${avail(g)}</span></div></div>${syncLine()}`;
+ const d=DAYS.find(x=>x.k===tab);
+ if(d)h+=`<div class="dayhead"><span class="tag">${d.label}・${d.date}</span><h1 class="serif">${d.title}</h1><p>${d.sub}</p></div>`;
+ else h+=`<div class="dayhead"><span class="tag">總共賺了 ${earned(g)} 枚</span><h1 class="serif">皇家寶庫</h1><p>用金幣換禮物，媽媽送出後會打勾。</p></div>`;
+ h+=`<nav class="tabs" role="tablist">${DAYS.map(x=>`<button class="tab" role="tab" aria-selected="${tab===x.k}" data-tab="${x.k}">${x.label}</button>`).join('')}<button class="tab vault" role="tab" aria-selected="${tab==='gift'}" data-tab="gift">寶庫</button></nav>`;
+ if(tab==='gift'){
+  h+=`<h2>可以兌換 <span class="num" style="font-size:22px">${avail(g)}</span> 枚</h2>`+GIFTS.map(x=>{const can=avail(g)>=x[2];
+   return `<div class="gift">${ico(x[3],48)}<div class="t"><b>${esc(x[1])}</b><span>${x[2]} 枚金幣</span></div>${can?`<button class="btn go" data-buy="${x[0]}">我想換</button>`:`<span class="btn no">還差 ${x[2]-avail(g)}</span>`}</div>`;}).join('');
+  const mine=data[g].gifts.slice().reverse();
+  h+=`<h2>我的兌換</h2>`+(mine.length?mine.map(x=>`<div class="log">${esc(x.title)}・${x.status==='given'?'媽媽已送出 ✓':'等媽媽送出中'}</div>`).join(''):`<div class="log">還沒有兌換過，繼續存金幣吧。</div>`);
+  return h;}
+ const st=dayStats(g,tab),ost=dayStats(o,tab);
+ h+=`<div class="legend"><span><i style="background:#ece4d5"></i>我的關卡</span><span><i style="background:#d8b261"></i>和${on}的雙人關</span><span><i style="background:#dba79d"></i>今天的好事</span><span>${on}已過 ${ost.n}/${ost.tot}</span></div>`;
+ h+=`<div class="tip"><span class="cb" style="background:var(--sea)">✓</span>做完一關，就點那一關打勾，金幣會自動加上去</div><div class="sea">
+ <svg class="deco" style="right:-10px;top:120px" width="64" height="70" viewBox="0 0 64 70"><ellipse cx="34" cy="62" rx="30" ry="8" fill="#efe4cf"/><path d="M34 60V24" stroke="#a9823a" stroke-width="3"/><path d="M34 24q-14-8-22 4M34 24q14-8 22 4M34 24q-6-12-16-12M34 24q6-12 16-12" stroke="#7f9a88" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+ <svg class="deco" style="left:-6px;top:52%" width="70" height="30" viewBox="0 0 70 30"><path d="M4 18q8-8 16 0t16 0 16 0 16 0" stroke="#fbf9f5" stroke-width="2.4" fill="none" opacity=".7" stroke-linecap="round"/></svg>`;
+ const it=items(tab);const nextId=(it.find(q=>!has(g,q.id))||{}).id;
+ it.forEach((q,i)=>{const r=i%2===1,on_=has(g,q.id),po=has(o,q.id),nx=q.id===nextId;
+  let extra='';if(q.kind==='t')extra=`<span class="mate${po?' ok':''}">${po?on+' 完成了':on+' 還沒完成'}</span>`;
+  h+=`<button class="node${r?' r':''}${on_?' on':''}${nx?' next':''}${q.kind==='t'?' big':''}" data-q="${q.id}" aria-pressed="${on_}">
+   <span class="stone">${ico(q.icon,q.kind==='t'?40:34)}${q.kind==='t'?'<span class="pill">雙人</span>':''}${on_?'<span class="tick">✓</span>':''}</span>
+   <span class="label">${nx?'<span class="nexttag">下一關</span>':''}<span class="cbrow"><span class="cb">${on_?'✓':''}</span><b>${esc(q.title)}</b></span>${q.note?`<i>${esc(q.note)}</i>`:''}${extra}<em>+${q.pts}${q.kind==='t'?`　兩人都完成再 +${BOTH}`:''}</em>${on_?'<br><span class="hint" style="color:var(--mute);font-weight:500">點錯了？再點一下就取消</span>':'<br><span class="hint">完成後點我打勾</span>'}</span></button>`;
+  h+=`<svg class="link" data-dir="${r?'rl':'lr'}"><path/></svg>`;});
+ h+=`<div class="chest">${ico('iChest',76)}<span class="lab">${st.n===st.tot?'今天全部完成，太棒了！':`今日寶箱 ${st.pts} / ${st.max}`}</span></div></div>
+ <div class="note">做完再蓋章喔，媽媽都看得到</div>`;
+ return h;}
+
+function momView(){
+ let h=`<div class="top"><div class="who"><span class="ava">${ico('iChest',34)}</span><div><small>皇家總管</small><b class="serif">媽媽看板</b></div></div>
+ <span class="num" style="font-size:18px;color:#a9823a">Royal Quest</span></div>${syncLine()}
+ <nav class="tabs" role="tablist">${DAYS.map(d=>`<button class="tab" role="tab" aria-selected="${momDay===d.k}" data-mday="${d.k}">${d.date}</button>`).join('')}</nav>`;
+ const pend=[];
+ ['enxi','xuanxuan'].forEach(g=>{const st=dayStats(g,momDay);
+  data[g].gifts.forEach(x=>{if(x.status!=='given')pend.push([g,x]);});
+  h+=`<div class="girl" style="margin-top:14px"><div class="row"><div class="who">${ava(g)}<div><small>勇敢公主</small><b class="serif">${GIRLS[g]}</b></div></div>
+  <div style="text-align:right"><span class="num" style="font-size:32px;line-height:1">${avail(g)}</span><div style="font-size:12px;color:var(--mute)">可用金幣</div></div></div>
+  <div class="bar"><i style="width:${Math.round(st.n/st.tot*100)}%"></i></div>
+  <div style="font-size:13px;color:var(--mute)">今天 ${st.n}/${st.tot} 關・賺 ${st.pts} 枚・點一下可以幫她修正</div>
+  <div class="chips">${items(momDay).map(q=>`<button class="${has(g,q.id)?'on':''}" data-mq="${g}|${q.id}">${has(g,q.id)?'✓ ':''}${q.kind==='t'?'雙人・':q.kind==='g'?'好事・':''}${esc(q.title)}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn gold" data-bonus="${g}">+10 鼓勵金幣</button><a class="btn no" style="text-decoration:none;display:inline-flex;align-items:center" href="#${g}">看她的地圖</a></div></div>`;});
+ h+=`<h2>等妳送出的禮物</h2>`+(pend.length?pend.map(([g,x])=>`<div class="req"><span><b>${GIRLS[g]}</b> 想換 ${esc(x.title)}<br><span style="font-size:12.5px;color:var(--mute)">${esc(x.cost)} 枚・${esc(x.t)}</span></span><button class="btn ok" data-give="${g}|${esc(x.id)}">送出了</button></div>`).join(''):`<div class="log">目前沒有</div>`);
+ const given=['enxi','xuanxuan'].flatMap(g=>data[g].gifts.filter(x=>x.status==='given').map(x=>GIRLS[g]+'：'+x.title));
+ if(given.length)h+=`<h2>已經送出</h2>`+given.map(s=>`<div class="log">${esc(s)}</div>`).join('');
+ h+=`<details><summary>女孩的入口與重新開始</summary><p>把這個頁面的網址後面加上 <b>#enxi</b> 給恩熙、<b>#xuanxuan</b> 給琁琁，不加就是媽媽看板。</p>
+ <button class="btn ${resetArm?'go':'no'}" data-reset="1">${resetArm?'再點一次就全部清除':'清除全部進度與金幣'}</button></details>`;
+ return h;}
+
+function drawLinks(){document.querySelectorAll('svg.link').forEach(s=>{const W=s.clientWidth,a=39,b=W-39;const[x1,x2]=s.dataset.dir==='lr'?[a,b]:[b,a];
+ s.setAttribute('viewBox',`0 0 ${W} 26`);s.firstElementChild.setAttribute('d',`M${x1} 0 C${x1} 16 ${x2} 10 ${x2} 26`);});}
+function render(){const r=role();document.getElementById('app').innerHTML=r==='mom'?momView():girlView(r);drawLinks();}
+const ro=new ResizeObserver(drawLinks);ro.observe(document.getElementById('app'));
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const r=role();
+ if(b.dataset.tab){tab=b.dataset.tab;render();return;}
+ if(b.dataset.mday){momDay=b.dataset.mday;render();return;}
+ if(b.dataset.q||b.dataset.mq){
+  let g=r,id=b.dataset.q;if(b.dataset.mq)[g,id]=b.dataset.mq.split('|');
+  if(!GIRLS[g])return;const d=data[g].done;
+  if(d[id]){delete d[id];toast('已取消打勾');}else{d[id]=true;toast(r==='mom'?'已幫她打勾':'蓋章成功，金幣入袋！');}
+  render();save(g);return;}
+ if(b.dataset.buy&&GIRLS[r]){const x=GIFTS.find(z=>z[0]===b.dataset.buy);if(!x||avail(r)<x[2])return;
+  const t=new Date();data[r].gifts.push({id:'g'+Date.now(),key:x[0],title:x[1],cost:x[2],status:'wait',t:(t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')});
+  render();save(r);toast('已經告訴媽媽了！');return;}
+ if(b.dataset.give){const[g,id]=b.dataset.give.split('|');const x=GIRLS[g]&&data[g].gifts.find(z=>z.id===id);if(x){x.status='given';render();save(g);}return;}
+ if(b.dataset.bonus){const g=b.dataset.bonus;if(GIRLS[g]){data[g].bonus+=10;render();save(g);toast(GIRLS[g]+' +10 枚');}return;}
+ if(b.dataset.reset){if(!resetArm){resetArm=true;render();return;}resetArm=false;data={enxi:blank(),xuanxuan:blank()};render();save('enxi');save('xuanxuan');toast('已全部清除');}
+});
+window.addEventListener('hashchange',()=>{tab=today;render();});
+render();
+
+(async()=>{try{
+ if(window.claude&&window.claude.use)db=await window.claude.use('db');
+ if(!db&&FIREBASE_CONFIG){
+  const fa=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const fs=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const fdb=fs.getFirestore(fa.initializeApp(FIREBASE_CONFIG));
+  db={doc:p=>{const ref=fs.doc(fdb,'ishigaki_quest',p.replace('/','_'));
+   return{set:v=>fs.setDoc(ref,v),onSnapshot:(cb,err)=>fs.onSnapshot(ref,x=>cb(x.exists()?x.data():null),err)};}};
+ }
+ if(!db)return;
+ ['enxi','xuanxuan'].forEach(g=>{
+  db.doc('girls/'+g).onSnapshot(s=>{
+   const v=s&&typeof s.data==='function'?s.data():s;
+   if(v){data[g]=norm(v);try{localStorage.setItem('ishigaki2',JSON.stringify(data));}catch(e){}}
+   online=true;render();
+  },()=>{online=false;render();});});
+}catch(e){db=null;}})();
+}
+</script>
+</body>
+</html>
